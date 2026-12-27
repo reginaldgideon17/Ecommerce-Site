@@ -3,10 +3,11 @@ import { useSearchParams, Link } from "react-router-dom";
 import { SlidersHorizontal, LayoutGrid, List, Search, X } from "lucide-react";
 import PageHero from "../../components/PageHero.jsx";
 import ProductGrid from "../../components/ProductGrid.jsx";
-import { products } from "../../data/products.js";
+import useProducts from "../../hooks/useProducts.js";
 import "./ShopPage.css";
 
 export default function ShopPage() {
+  const { products, loading, error } = useProducts();
   const [params, setParams] = useSearchParams();
   const [category, setCategory] = useState("All products");
   const [sort, setSort] = useState("featured");
@@ -20,7 +21,7 @@ export default function ShopPage() {
       "All products",
       ...new Set(products.map((product) => product.category)),
     ],
-    [],
+    [products],
   );
 
   const shown = useMemo(() => {
@@ -43,7 +44,20 @@ export default function ShopPage() {
     if (sort === "top-rated")
       result = [...result].sort((a, b) => b.rating - a.rating);
     return result;
-  }, [category, maxPrice, search, selectedBrand, sort]);
+  }, [products, category, maxPrice, search, selectedBrand, sort]);
+
+  if (loading) {
+    return <p className="wrap">Loading products...</p>;
+  }
+
+  if (error) {
+    return (
+      <p className="wrap">
+        We could not load the products. Please try again.
+      </p>
+    );
+  }
+
   return (
     <div className="shop-page">
       <PageHero

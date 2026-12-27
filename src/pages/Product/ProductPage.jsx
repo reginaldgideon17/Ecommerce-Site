@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowRight,
@@ -12,6 +12,8 @@ import {
   Truck,
 } from 'lucide-react';
 import { formatPrice } from '../../data/products.js';
+import { fetchProduct } from '../../api/client.js';
+import useProducts from '../../hooks/useProducts.js';
 import { useStore } from '../../store/StoreContext.jsx';
 import Breadcrumbs from '../../components/Breadcrumbs.jsx';
 import ProductGrid from '../../components/ProductGrid.jsx';
@@ -20,11 +22,54 @@ import './ProductPage.css';
 
 export default function ProductPage() {
   const { productId } = useParams();
-  const product = products.find((item) => item.id === productId) || products[0];
   const { addToCart, toggleWishlist, wishlist } = useStore();
+  const { products } = useProducts();
+
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+
+    setLoading(true);
+    setError(null);
+    setQuantity(1);
+    setAdded(false);
+    setActiveImage(0);
+
+    fetchProduct(productId)
+      .then((data) => {
+        if (!ignore) setProduct(data);
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [productId]);
+
+  if (loading) {
+    return <p className="wrap">Loading product...</p>;
+  }
+
+  if (error || !product) {
+    return (
+      <div className="wrap">
+        <p>We could not find that product.</p>
+        <Link to="/shop">Back to the shop</Link>
+      </div>
+    );
+  }
+
   const saved = wishlist.some((item) => item.id === product.id);
   const related = products.filter((item) => item.id !== product.id).slice(0, 4);
 
@@ -46,16 +91,13 @@ export default function ProductPage() {
       <section className="wrap product-detail">
         <div className="product-gallery">
           <div className="product-thumbnails">
-            {[0, 1, 2].map((number) => (
+            {[0, 1, 2].map((n) => (
               <button
-                onClick={() => setActiveImage(number)}
-                className={activeImage === number ? 'active' : ''}
-                key={number}
+                key={n}
+                onClick={() => setActiveImage(n)}
+                className={activeImage === n ? 'active' : ''}
               >
-                <img
-                  src={product.image}
-                  alt={`${product.name} view ${number + 1}`}
-                />
+                <img src={product.image} alt={`${product.name} view ${n + 1}`} />
               </button>
             ))}
           </div>
@@ -94,9 +136,7 @@ export default function ProductPage() {
 
           <div className="product-detail-price">
             <strong>{formatPrice(product.price)}</strong>
-            {product.oldPrice && (
-              <del>{formatPrice(product.oldPrice)}</del>
-            )}
+            {product.oldPrice && <del>{formatPrice(product.oldPrice)}</del>}
             {product.oldPrice && (
               <span>Save {formatPrice(product.oldPrice - product.price)}</span>
             )}
