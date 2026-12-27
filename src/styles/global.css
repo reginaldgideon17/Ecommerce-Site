@@ -901,3 +901,8 @@ img {
     display: none;
   }
 }
+.form-error {
+  color: #c0392b;
+  font-size: 11px;
+  margin: 0 0 10px;
+}

@@ -23,7 +23,7 @@ import HelpPage from "./pages/Help/HelpPage.jsx";
 import ShippingReturnsPage from "./pages/ShippingReturns/ShippingReturnsPage.jsx";
 import PrivacyPage from "./pages/Privacy/PrivacyPage.jsx";
 import TermsPage from "./pages/Terms/TermsPage.jsx";
-
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -49,19 +49,24 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/cart" element={<CartPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/order-success" element={<OrderSuccessPage />} />
           <Route path="/track-order" element={<TrackOrderPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route path="/orders" element={<OrdersPage />} />
           <Route path="/help" element={<HelpPage />} />
           <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+      <Route element={<ProtectedRoute />}>
+  <Route path="/account" element={<AccountPage />} />
+  <Route path="/orders" element={<OrdersPage />} />
+  <Route path="/checkout" element={<CheckoutPage />} />
+</Route>
       </Routes>
+
+     
+       
     </>
   );
 }

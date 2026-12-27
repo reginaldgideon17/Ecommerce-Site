@@ -61,7 +61,9 @@ export async function login (req,res) {
                 error: 'Invalid email or password'
             })
         }
-        res.json({user:safeUser ,token: signToken(user.id)})
+     
+        const { password_hash, ...safeUser } = user;
+res.json({ user: safeUser, token: signToken(user.id) });
 
     } catch(error){
          console.log(error)

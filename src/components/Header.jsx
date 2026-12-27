@@ -9,16 +9,17 @@ import {
   X,
   ChevronDown,
   Zap,
-  Headphones,
+  Headphones,LogOut
 } from "lucide-react";
 import { useStore } from "../store/StoreContext.jsx";
-
+import { useAuth } from "../store/AuthContext.jsx";
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const { cartCount, wishlist } = useStore();
+  const { user, logout } = useAuth();
   const submitSearch = (event) => {
     event.preventDefault();
     navigate(`/shop${query ? `?search=${encodeURIComponent(query)}` : ""}`);
@@ -80,13 +81,25 @@ export default function Header() {
             >
               <Search />
             </button>
-            <Link
-              className="icon-button header-account"
-              to="/account"
-              aria-label="Account"
-            >
-              <UserRound />
-            </Link>
+           <Link
+  className="icon-button header-account"
+  to={user ? "/account" : "/login"}
+  aria-label={user ? "Account" : "Sign in"}
+>
+  <UserRound />
+</Link>
+{user && (
+  <button
+    className="icon-button"
+    aria-label="Log out"
+    onClick={() => {
+      logout();
+      navigate("/");
+    }}
+  >
+    <LogOut />
+  </button>
+)}
             <Link
               className="icon-button header-wishlist"
               to="/wishlist"

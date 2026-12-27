@@ -1,11 +1,38 @@
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "../../store/AuthContext.jsx";
+import { useLocation } from "react-router-dom";
 import "./LoginPage.css";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const { login } = useAuth();
   const navigate = useNavigate();
+
+  const location = useLocation();
+const from = location.state?.from?.pathname || "/account";
+
+  async function handleSubmit(e) {
+    e.preventDefault(); // stop the browser from reloading the page
+    setError("");
+    setSubmitting(true);
+
+    try {
+      await login(email, password);
+      navigate(from);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="auth-page wrap">
       <div className="auth-art">
@@ -31,15 +58,16 @@ export default function LoginPage() {
           <h2>Good to have you back.</h2>
           <p>Sign in to pick up where you left off.</p>
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            navigate("/account");
-          }}
-        >
+        <form onSubmit={handleSubmit}>
           <label>
             Email address
-            <input required type="email" placeholder="you@example.com" />
+            <input
+              required
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </label>
           <label>
             Password
@@ -48,6 +76,8 @@ export default function LoginPage() {
                 required
                 type={showPassword ? "text" : "password"}
                 placeholder="At least 8 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
               <button
                 type="button"
@@ -64,8 +94,16 @@ export default function LoginPage() {
             </label>
             <Link to="/forgot-password">Forgot password?</Link>
           </div>
-          <button className="button button--primary auth-submit">
-            Sign in <ArrowRight size={15} />
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            className="button button--primary auth-submit"
+            disabled={submitting}
+          >
+            {submitting ? "Signing in..." : "Sign in"} <ArrowRight size={15} />
           </button>
         </form>
         <div className="auth-divider">

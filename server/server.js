@@ -17,7 +17,7 @@ app.use(express.json());
 app.use("/api/health", healthRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
-app.use('/api/auth/register', authRoute)
+app.use('/api/auth', authRoute)
 app.use(notFound);
 app.use(errorHandler);
 app.listen(PORT, () => {
