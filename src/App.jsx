@@ -57,12 +57,12 @@ export default function App() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="*" element={<NotFoundPage />} />
-        </Route>
       <Route element={<ProtectedRoute />}>
   <Route path="/account" element={<AccountPage />} />
   <Route path="/orders" element={<OrdersPage />} />
   <Route path="/checkout" element={<CheckoutPage />} />
 </Route>
+        </Route>
       </Routes>
 
      

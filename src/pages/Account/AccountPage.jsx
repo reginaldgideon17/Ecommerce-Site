@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, MapPin, Package, Settings, UserRound } from "lucide-react";
 import "./AccountPage.css";
+import { useAuth } from "../../store/AuthContext.jsx";
 
 export default function AccountPage() {
+  const { user } = useAuth();
+const firstName = user.name.split(" ")[0];
   return (
     <div className="account-page wrap">
       <div className="account-welcome">
-        <div className="account-avatar">A</div>
+        <div className="account-avatar">{firstName[0].toUpperCase()}</div>
         <div>
           <span className="eyebrow">YOUR NOVA MARKET ACCOUNT</span>
-          <h1>Good to see you, Alex.</h1>
+          <h1>Good to see you, {firstName.toUpperCase()}.</h1>
           <p>Here's your little corner of Nova Market.</p>
         </div>
         <Link to="/account" className="account-edit">
